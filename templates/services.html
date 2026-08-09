@@ -1,0 +1,82 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <span class="section-eyebrow">Our Services</span>
+    <h1>Care for every part of their day</h1>
+    <p>Routine or urgent, simple or surgical — here is what we offer and how we work.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="service-grid service-grid-wide">
+    <div class="service-card">
+      <div class="service-icon tone-green">{{ icon('stethoscope') }}</div>
+      <h3>General Consultation</h3>
+      <p>A full physical examination, discussion with you, and a plan you can follow at home.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-coral">{{ icon('cross') }}</div>
+      <h3>Emergency Care</h3>
+      <p>Accidents, poisonings and sudden illness. We keep room for walk-ins at any hour.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-blue">{{ icon('syringe') }}</div>
+      <h3>Vaccination</h3>
+      <p>Puppy and kitten series, boosters, and lifestyle vaccines for dogs and cats.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-amber">{{ icon('microscope') }}</div>
+      <h3>Laboratory</h3>
+      <p>Blood counts, biochemistry, urine and stool tests — with results while you wait.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-purple">{{ icon('scalpel') }}</div>
+      <h3>Surgery</h3>
+      <p>Soft tissue and orthopedic surgery, sterilisation, and tumour removal.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-mint">{{ icon('tooth') }}</div>
+      <h3>Dental Care</h3>
+      <p>Scaling, polishing, extractions and treatment for gum disease.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-gold">{{ icon('scan') }}</div>
+      <h3>Imaging</h3>
+      <p>Digital X-ray and ultrasound to see what is really going on inside.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-blue">{{ icon('bed') }}</div>
+      <h3>Hospitalization</h3>
+      <p>Comfortable in-patient wards with nursing care for pets who need to stay.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-coral">{{ icon('grooming') }}</div>
+      <h3>Grooming</h3>
+      <p>Bathing, nail trimming, ear cleaning and fur care — done gently.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="how-grid">
+    <div class="how-step">
+      <span class="how-num">1</span>
+      <h3>Call or drop in</h3>
+      <p>Ring us to book a slot, or come in for the morning walk-in hours.</p>
+    </div>
+    <div class="how-step">
+      <span class="how-num">2</span>
+      <h3>We examine your pet</h3>
+      <p>One of our vets does a full check-up and talks you through every finding.</p>
+    </div>
+    <div class="how-step">
+      <span class="how-num">3</span>
+      <h3>Treatment &amp; aftercare</h3>
+      <p>You get a clear plan, a written estimate before any procedure, and follow-up.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

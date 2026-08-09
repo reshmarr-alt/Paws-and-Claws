@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="toolbar-info">
+    <h2>All Treatments</h2>
+    <p>{{ treatments|length }} treatment record(s)</p>
+  </div>
+  <a href="{{ url_for('treatment_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Add Treatment</a>
+</div>
+
+<div class="card">
+  {% if treatments %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Patient</th><th>Vet</th><th>Date</th><th>Description</th><th>Diagnosis</th><th>Cost</th><th class="ta-right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for t in treatments %}
+        <tr>
+          <td>
+            <a href="{{ url_for('pet_profile', pet_id=t.pet_id) }}" class="cell-pet">
+              {{ pet_avatar(t.species, 32) }}
+              <span><strong>{{ t.pet_name }}</strong><small>{{ t.species }}</small></span>
+            </a>
+          </td>
+          <td>{{ t.vet_name }}</td>
+          <td>{{ format_date(t.treatment_date) }}</td>
+          <td class="cell-diagnosis" title="{{ t.description }}">{{ t.description }}</td>
+          <td class="cell-muted">{{ t.diagnosis or '—' }}</td>
+          <td><strong class="money-chip">{{ money(t.cost) }}</strong></td>
+          <td class="ta-right">
+            <div class="row-actions">
+              <a href="{{ url_for('pet_profile', pet_id=t.pet_id) }}" class="icon-btn" title="Open patient">{{ icon('eye', 16) }}</a>
+              <form method="post" action="{{ url_for('treatment_delete', treatment_id=t.treatment_id) }}" class="inline" data-confirm="Delete this treatment record?">
+                <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state("No treatments recorded", "Add the first treatment to get started.", "treatments") }}
+  {% endif %}
+</div>
+{% endblock %}

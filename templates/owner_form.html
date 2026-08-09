@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>{{ 'Edit Owner' if owner else 'Register Owner' }}</h2>
+        <p>{{ 'Update the owner details below.' if owner else 'Add a new pet owner to the system.' }}</p>
+      </div>
+      <a href="{{ url_for('owners') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All owners</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="name">Full Name *</label>
+        <div class="input-wrap">{{ icon('user', 18) }}
+          <input type="text" id="name" name="name" value="{{ owner.name if owner else '' }}" required placeholder="e.g. Priya Sharma">
+        </div>
+      </div>
+      <div class="field">
+        <label for="phone">Phone *</label>
+        <div class="input-wrap">{{ icon('phone', 18) }}
+          <input type="text" id="phone" name="phone" value="{{ owner.phone if owner else '' }}" required placeholder="10 digit mobile number">
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap">{{ icon('mail', 18) }}
+          <input type="email" id="email" name="email" value="{{ owner.email if owner else '' }}" placeholder="name@example.com">
+        </div>
+      </div>
+      <div class="field">
+        <label for="emergency_contact">Emergency Contact</label>
+        <div class="input-wrap">{{ icon('phone', 18) }}
+          <input type="text" id="emergency_contact" name="emergency_contact" value="{{ owner.emergency_contact if owner else '' }}" placeholder="Alternative phone number">
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="address">Address</label>
+        <div class="input-wrap">{{ icon('pin', 18) }}
+          <input type="text" id="address" name="address" value="{{ owner.address if owner else '' }}" placeholder="House, street, city">
+        </div>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} {{ 'Save Changes' if owner else 'Register Owner' }}</button>
+        <a href="{{ url_for('owners') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

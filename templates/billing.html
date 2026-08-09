@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <form method="get" class="search-bar">
+    {{ icon('search', 16) }}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search pet or owner...">
+    <select name="status" class="select-inline">
+      <option value="">All statuses</option>
+      {% for s in ['Paid', 'Pending'] %}
+        <option value="{{ s }}" {{ 'selected' if status == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    {% if q or status %}<a href="{{ url_for('billing') }}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('bill_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Generate Bill</a>
+</div>
+
+<div class="pending-strip {{ 'with-bills' if pending_count }}">
+  {{ icon('alert', 18) }}
+  <span><strong>{{ pending_count }}</strong> pending invoice(s) worth <strong>{{ money(pending_amount) }}</strong></span>
+  {% if pending_count %}<a href="{{ url_for('billing', status='Pending') }}" class="btn btn-sm btn-ghost">View pending</a>{% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <div><h2>All Invoices</h2><p>{{ bills|length }} bill(s) found</p></div>
+  </div>
+  {% if bills %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Bill</th><th>Patient</th><th>Owner</th><th>Date</th><th>Total</th><th>Method</th><th>Status</th><th class="ta-right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bills %}
+        <tr>
+          <td><strong>#{{ '%04d'|format(b.bill_id) }}</strong></td>
+          <td>
+            <a href="{{ url_for('pet_profile', pet_id=b.pet_id) }}" class="cell-pet">
+              {{ pet_avatar(b.species, 30) }}
+              <span><strong>{{ b.pet_name }}</strong><small>{{ b.species }}</small></span>
+            </a>
+          </td>
+          <td>{{ b.owner_name }}</td>
+          <td>{{ format_date(b.bill_date) }}</td>
+          <td><strong>{{ money(b.total) }}</strong></td>
+          <td>{{ b.payment_method or '—' }}</td>
+          <td>{{ status_pill(b.payment_status) }}</td>
+          <td class="ta-right">
+            <div class="row-actions">
+              <a href="{{ url_for('bill_invoice', bill_id=b.bill_id) }}" class="btn btn-xs btn-outline">{{ icon('print', 13) }} Invoice</a>
+              {% if b.payment_status == 'Pending' %}
+              <form method="post" action="{{ url_for('bill_mark_paid', bill_id=b.bill_id) }}" class="inline mark-paid-form">
+                <select name="method" required>
+                  <option value="" disabled selected>Mark paid...</option>
+                  {% for m in ['Cash', 'Card', 'UPI'] %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="icon-btn" title="Mark as paid">{{ icon('check', 16) }}</button>
+              </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('bill_delete', bill_id=b.bill_id) }}" class="inline" data-confirm="Delete bill #{{ '%04d'|format(b.bill_id) }}?">
+                <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state("No bills found", "Try a different filter or generate a new bill.", "billing") }}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+{# ============ HERO ============ #}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="hero-badge">{{ icon('paw', 14) }} Veterinary hospital &amp; clinic</span>
+    <h1>Care that feels like family.</h1>
+    <p class="hero-tagline">{{ hospital.tagline }}</p>
+    <p class="hero-text">From a routine check-up to an emergency, our veterinarians treat every dog, cat, rabbit
+      and bird with the same attention we would want for our own. Gentle handling, clear explanations, and modern medicine.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('contact') }}" class="btn btn-primary">{{ icon('phone', 16) }} Book an appointment</a>
+      <a href="{{ url_for('public_veterinarians') }}" class="btn btn-ghost">Meet our team {{ icon('arrow-right', 16) }}</a>
+    </div>
+    <div class="hero-facts">
+      <div class="hero-fact">
+        <strong>{{ vets|length }}</strong>
+        <span>veterinarians on our team</span>
+      </div>
+      <div class="hero-fact">
+        <strong>{{ facilities|length }}</strong>
+        <span>facilities in one building</span>
+      </div>
+      <div class="hero-fact">
+        <strong>Mon–Sat</strong>
+        <span>consultations, {{ hospital.hours }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="hero-pets">
+      <img src="{{ url_for('static', filename='images/dog.svg') }}" alt="A friendly dog" class="float-dog">
+      <img src="{{ url_for('static', filename='images/cat.svg') }}" alt="A calm cat" class="float-cat">
+      <img src="{{ url_for('static', filename='images/rabbit.svg') }}" alt="A rabbit" class="float-rabbit">
+      <img src="{{ url_for('static', filename='images/bird.svg') }}" alt="A small bird" class="float-bird">
+    </div>
+    <div class="hero-card">
+      <img src="{{ url_for('static', filename='images/logo-mark.svg') }}" alt="">
+      <strong>{{ hospital.name }}</strong>
+      <span>{{ hospital.tagline }}</span>
+      <span class="hero-card-qr"><img src="{{ url_for('hospital_qr') }}" alt="Hospital contact QR code" width="84" height="84"></span>
+      <small>Scan for our contact details</small>
+    </div>
+  </div>
+</section>
+
+{# ============ SERVICES PREVIEW ============ #}
+<section class="section">
+  <div class="section-head section-head-left">
+    <span class="section-eyebrow">What we do</span>
+    <h2>Everyday care, and the big moments too</h2>
+    <p>We are a small team, so your pet gets a familiar face every time they visit — not a different stranger in a white coat.</p>
+  </div>
+  <div class="service-grid">
+    <div class="service-card">
+      <div class="service-icon tone-green">{{ icon('stethoscope') }}</div>
+      <h3>General Consultation</h3>
+      <p>Full examinations and everyday treatments for dogs, cats and other pets.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-coral">{{ icon('cross') }}</div>
+      <h3>Emergency Care</h3>
+      <p>Urgent attention for accidents and sudden illness, around the clock.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-blue">{{ icon('syringe') }}</div>
+      <h3>Vaccination</h3>
+      <p>Core and lifestyle vaccines, given on a schedule that fits your pet.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-amber">{{ icon('microscope') }}</div>
+      <h3>Laboratory &amp; Diagnostics</h3>
+      <p>Blood work and tests, read by our own vets — no waiting on a third party.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-purple">{{ icon('scalpel') }}</div>
+      <h3>Surgery</h3>
+      <p>Soft tissue and orthopedic procedures, with careful aftercare.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon tone-mint">{{ icon('tooth') }}</div>
+      <h3>Dental Care</h3>
+      <p>Cleaning, scaling and treatment for sore mouths and bad breath.</p>
+    </div>
+  </div>
+  <div class="section-footlink">
+    <a href="{{ url_for('services') }}" class="btn btn-outline">See all services {{ icon('arrow-right', 15) }}</a>
+  </div>
+</section>
+
+{# ============ FACILITIES STRIP ============ #}
+<section class="section section-tinted">
+  <div class="facilities-strip">
+    <div class="facilities-strip-copy">
+      <span class="section-eyebrow">Under one roof</span>
+      <h2>Everything your pet needs is in one building</h2>
+      <p>Consultation rooms, a laboratory, imaging, a pharmacy and a comfortable ward — so your pet never has to be
+        shuttled between clinics.</p>
+      <a href="{{ url_for('public_facilities') }}" class="btn btn-primary">Explore our facilities {{ icon('arrow-right', 15) }}</a>
+    </div>
+    <div class="facilities-strip-list">
+      {% for f in facilities[:6] %}
+      <div class="facility-chip">
+        <div class="facility-icon tone-{{ ['green','blue','amber','coral','mint','purple'][loop.index0 % 6] }}">{{ icon(f.icon, 22) }}</div>
+        <span>{{ f.name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============ TEAM PREVIEW ============ #}
+<section class="section">
+  <div class="section-head">
+    <span class="section-eyebrow">Our team</span>
+    <h2>The people who will look after your pet</h2>
+    <p>Four veterinarians, each with their own specialty and their own way of calming a nervous animal.</p>
+  </div>
+  <div class="vet-grid">
+    {% for v in vets %}
+    <div class="vet-card">
+      <div class="vet-top">
+        <span class="big-avatar tone-amber">{{ v.name|replace('Dr. ', '')|first }}</span>
+        <div>
+          <h3>{{ v.name }}</h3>
+          <p>{{ v.role or v.specialization }}</p>
+        </div>
+        <span class="avail-dot {{ v.availability|lower|replace(' ', '-') }}" title="{{ v.availability }}"></span>
+      </div>
+      <p class="vet-bio">{{ v.bio }}</p>
+      <div class="vet-meta">
+        <span>{{ icon('medicines', 14) }} {{ v.specialization }}</span>
+        <span>{{ icon('clock', 14) }} {{ v.experience }} years experience</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ============ VISIT US ============ #}
+<section class="section section-tinted">
+  <div class="visit-grid">
+    <div class="visit-card visit-card-main">
+      <span class="section-eyebrow">Visit us</span>
+      <h2>Come say hello</h2>
+      <p>We are happy to answer questions over the phone before you bring your pet in — especially if they are
+        nervous travellers.</p>
+      <div class="visit-contact">
+        <span>{{ icon('phone', 16) }} {{ hospital.phone }}</span>
+        <span>{{ icon('mail', 16) }} {{ hospital.email }}</span>
+      </div>
+    </div>
+    <div class="visit-card">
+      <div class="visit-card-icon tone-green">{{ icon('clock') }}</div>
+      <h3>Opening hours</h3>
+      <p>{{ hospital.hours }}</p>
+      <p class="muted">Emergency care available around the clock.</p>
+    </div>
+    <div class="visit-card">
+      <div class="visit-card-icon tone-blue">{{ icon('pin') }}</div>
+      <h3>Find us</h3>
+      <p>{{ hospital.address }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

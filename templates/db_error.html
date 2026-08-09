@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }} · Paws & Claws</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo-mark.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="public-body">
+{% from "_macros.html" import icon %}
+
+<div class="standalone-error">
+  <div class="standalone-error-card">
+    <div class="standalone-error-icon tone-amber">{{ icon('paw', 46) }}</div>
+    <h1>We'll be right back</h1>
+    <p>{{ message }}</p>
+    <p class="muted">This usually clears up on its own. If it does not, please call us on {{ hospital.phone }} and we will help you directly.</p>
+    <div class="error-actions">
+      <a href="{{ url_for('home') }}" class="btn btn-primary">{{ icon('home', 16) }} Back to homepage</a>
+      <a href="{{ url_for('contact') }}" class="btn btn-ghost">Contact us</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

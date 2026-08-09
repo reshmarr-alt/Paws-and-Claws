@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="profile-grid">
+  <section class="card profile-card">
+    <div class="card-head">
+      <div><h2>Owner Profile</h2><p>ID {{ '%03d'|format(owner.owner_id) }}</p></div>
+      <a href="{{ url_for('owner_edit', owner_id=owner.owner_id) }}" class="btn btn-sm btn-outline">{{ icon('edit', 15) }} Edit</a>
+    </div>
+    <div class="profile-hero">
+      <span class="big-avatar tone-blue">{{ owner.name[:1] }}</span>
+      <h3>{{ owner.name }}</h3>
+      <p>Pet owner · Registered {{ format_date(owner.created_at) }}</p>
+    </div>
+    <div class="info-list">
+      <div class="info-row">{{ icon('phone', 17) }}<span>Phone</span><strong>{{ owner.phone or '—' }}</strong></div>
+      <div class="info-row">{{ icon('mail', 17) }}<span>Email</span><strong>{{ owner.email or '—' }}</strong></div>
+      <div class="info-row">{{ icon('pin', 17) }}<span>Address</span><strong>{{ owner.address or '—' }}</strong></div>
+      <div class="info-row">{{ icon('heart', 17) }}<span>Emergency Contact</span><strong>{{ owner.emergency_contact or '—' }}</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Their Pets</h2><p>{{ pets|length }} pet(s)</p></div>
+      <a href="{{ url_for('pet_new') }}" class="btn btn-sm btn-primary">{{ icon('plus', 15) }} Add Pet</a>
+    </div>
+    {% if pets %}
+    <div class="pet-mini-grid">
+      {% for p in pets %}
+      <a href="{{ url_for('pet_profile', pet_id=p.pet_id) }}" class="pet-mini">
+        {{ pet_avatar(p.species, 46) }}
+        <div><strong>{{ p.name }}</strong><small>{{ p.species }} · {{ p.breed or '—' }}</small></div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state("No pets yet", "Register a pet for this owner to get started.", "paw") }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

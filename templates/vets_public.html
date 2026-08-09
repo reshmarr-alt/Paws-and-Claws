@@ -1,0 +1,46 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <span class="section-eyebrow">Veterinarians</span>
+    <h1>Meet the team</h1>
+    <p>Four vets, four very different specialties, one shared belief: a calm pet heals faster.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="vet-grid">
+    {% for v in vets %}
+    <div class="vet-card vet-card-public">
+      <div class="vet-top">
+        <span class="big-avatar tone-{{ ['green','blue','amber','coral'][loop.index0 % 4] }}">{{ v.name|replace('Dr. ', '')|first }}</span>
+        <div>
+          <h3>{{ v.name }}</h3>
+          <p>{{ v.role or 'Veterinarian' }}</p>
+        </div>
+        <span class="avail-dot {{ v.availability|lower|replace(' ', '-') }}" title="{{ v.availability }}"></span>
+      </div>
+      <p class="vet-bio">{{ v.bio }}</p>
+      <div class="vet-meta">
+        <span>{{ icon('medicines', 14) }} {{ v.specialization }}</span>
+        <span>{{ icon('clock', 14) }} {{ v.experience }} years experience</span>
+        <span>{{ icon('check', 14) }} Currently {{ v.availability|lower }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="facility-note">
+    <div class="facility-note-icon tone-amber">{{ icon('phone', 26) }}</div>
+    <div>
+      <h3>Prefer to speak to a specific vet?</h3>
+      <p>Call {{ hospital.phone }} and let reception know which of our veterinarians you would like to see. We will
+        fit you in around their consultation hours.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

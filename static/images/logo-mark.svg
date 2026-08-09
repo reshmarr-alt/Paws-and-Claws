@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Paws and Claws logo">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f8f6b"/>
+      <stop offset="1" stop-color="#1f6b55"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#lg)"/>
+  <circle cx="36" cy="34" r="6.5" fill="#fff" opacity=".95"/>
+  <circle cx="56" cy="30" r="6.5" fill="#fff" opacity=".95"/>
+  <circle cx="72" cy="40" r="6.5" fill="#fff" opacity=".95"/>
+  <path d="M46 48c-3.5-2-7 0-7.5 4-.4 3.5 1.8 6.5 5 6.5s5.5-3 5-6.5c-.4-3-1.5-4-2.5-4Z" fill="#fff" opacity=".95"/>
+  <path d="M57 48c-3.5-2-7 0-7.5 4-.4 3.5 1.8 6.5 5 6.5s5.5-3 5-6.5c-.4-3-1.5-4-2.5-4Z" fill="#fff" opacity=".95"/>
+  <path d="M68 48c-3.5-2-7 0-7.5 4-.4 3.5 1.8 6.5 5 6.5s5.5-3 5-6.5c-.4-3-1.5-4-2.5-4Z" fill="#fff" opacity=".95"/>
+  <path d="M50 62c-1 1.6-1.6 3.4-1.6 5.2 0 3.6 2.9 6.5 6.4 6.5 2.2 0 4.2-1.1 5.4-2.8-3.9-1-6.6-4.4-7.3-8.9Z" fill="#fff" opacity=".95"/>
+</svg>

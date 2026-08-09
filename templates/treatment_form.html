@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>Add Treatment</h2>
+        <p>Record a procedure or treatment given to a pet.</p>
+      </div>
+      <a href="{{ url_for('treatments') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All treatments</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="pet_id">Pet *</label>
+        <select id="pet_id" name="pet_id" required>
+          <option value="">Choose pet</option>
+          {% for p in pets %}
+            <option value="{{ p.pet_id }}">{{ p.pet_name }} ({{ p.species }}) — {{ p.owner_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="vet_id">Veterinarian *</label>
+        <select id="vet_id" name="vet_id" required>
+          <option value="">Choose veterinarian</option>
+          {% for v in vets %}
+            <option value="{{ v.vet_id }}">{{ v.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="treatment_date">Treatment Date *</label>
+        <div class="input-wrap">{{ icon('calendar', 18) }}
+          <input type="date" id="treatment_date" name="treatment_date" value="{{ treatment.treatment_date.strftime('%Y-%m-%d') if treatment else '' }}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cost">Cost (Rs) *</label>
+        <div class="input-wrap">{{ icon('money', 18) }}
+          <input type="number" step="0.01" min="0" id="cost" name="cost" value="{{ treatment.cost if treatment else '' }}" placeholder="e.g. 800" required>
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="diagnosis">Diagnosis</label>
+        <div class="input-wrap">{{ icon('medical', 18) }}
+          <input type="text" id="diagnosis" name="diagnosis" value="{{ treatment.diagnosis if treatment else '' }}" placeholder="e.g. Skin infection">
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="description">Treatment Description *</label>
+        <div class="input-wrap">{{ icon('syringe', 18) }}
+          <input type="text" id="description" name="description" value="{{ treatment.description if treatment else '' }}" required placeholder="e.g. Medicated bath and antibiotic course">
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="notes">Notes</label>
+        <div class="input-wrap">{{ icon('heart', 18) }}
+          <input type="text" id="notes" name="notes" value="{{ treatment.notes if treatment else '' }}" placeholder="Extra notes about the treatment">
+        </div>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} Save Treatment</button>
+        <a href="{{ url_for('treatments') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

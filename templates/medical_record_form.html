@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>Add Medical Record</h2>
+        <p>Record a visit, symptoms, diagnosis and vitals.</p>
+      </div>
+      <a href="{{ url_for('medical_records') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All records</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="pet_id">Pet *</label>
+        <select id="pet_id" name="pet_id" required>
+          <option value="">Choose pet</option>
+          {% for p in pets %}
+            <option value="{{ p.pet_id }}">{{ p.pet_name }} ({{ p.species }}) — {{ p.owner_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="vet_id">Veterinarian *</label>
+        <select id="vet_id" name="vet_id" required>
+          <option value="">Choose veterinarian</option>
+          {% for v in vets %}
+            <option value="{{ v.vet_id }}">{{ v.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="visit_date">Visit Date *</label>
+        <div class="input-wrap">{{ icon('calendar', 18) }}
+          <input type="date" id="visit_date" name="visit_date" value="{{ record.visit_date.strftime('%Y-%m-%d') if record else '' }}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="follow_up_date">Follow-up Date</label>
+        <div class="input-wrap">{{ icon('calendar', 18) }}
+          <input type="date" id="follow_up_date" name="follow_up_date" value="{{ record.follow_up_date.strftime('%Y-%m-%d') if record and record.follow_up_date else '' }}">
+        </div>
+      </div>
+      <div class="field">
+        <label for="weight">Weight (kg)</label>
+        <div class="input-wrap">{{ icon('weight', 18) }}
+          <input type="number" step="0.01" min="0" id="weight" name="weight" value="{{ record.weight if record else '' }}" placeholder="e.g. 8.4">
+        </div>
+      </div>
+      <div class="field">
+        <label for="temperature">Temperature (°C)</label>
+        <div class="input-wrap">{{ icon('activity', 18) }}
+          <input type="number" step="0.1" min="0" max="45" id="temperature" name="temperature" value="{{ record.temperature if record else '' }}" placeholder="e.g. 38.6">
+        </div>
+      </div>
+      <div class="field">
+        <label for="symptoms">Symptoms *</label>
+        <div class="input-wrap">{{ icon('alert', 18) }}
+          <input type="text" id="symptoms" name="symptoms" value="{{ record.symptoms if record else '' }}" required placeholder="e.g. Fever, low appetite, lethargy">
+        </div>
+      </div>
+      <div class="field">
+        <label for="diagnosis">Diagnosis *</label>
+        <div class="input-wrap">{{ icon('medical', 18) }}
+          <input type="text" id="diagnosis" name="diagnosis" value="{{ record.diagnosis if record else '' }}" required placeholder="e.g. Mild gastritis">
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="treatment">Treatment Given</label>
+        <div class="input-wrap">{{ icon('syringe', 18) }}
+          <input type="text" id="treatment" name="treatment" value="{{ record.treatment if record else '' }}" placeholder="e.g. Anti-nausea injection, oral antibiotics">
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="notes">Notes</label>
+        <div class="input-wrap">{{ icon('heart', 18) }}
+          <input type="text" id="notes" name="notes" value="{{ record.notes if record else '' }}" placeholder="Anything else worth remembering">
+        </div>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} Save Medical Record</button>
+        <a href="{{ url_for('medical_records') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

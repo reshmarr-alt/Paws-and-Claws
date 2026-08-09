@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="toolbar-info">
+    <h2>All Medical Records</h2>
+    <p>{{ records|length }} visit record(s)</p>
+  </div>
+  <a href="{{ url_for('medical_record_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Add Medical Record</a>
+</div>
+
+<div class="card">
+  {% if records %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Patient</th><th>Owner</th><th>Vet</th><th>Visit Date</th><th>Diagnosis</th><th>Weight</th><th>Temp</th><th class="ta-right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>
+            <a href="{{ url_for('pet_profile', pet_id=r.pet_id) }}" class="cell-pet">
+              {{ pet_avatar(r.species, 32) }}
+              <span><strong>{{ r.pet_name }}</strong><small>{{ r.species }}</small></span>
+            </a>
+          </td>
+          <td>{{ r.owner_name }}</td>
+          <td>{{ r.vet_name }}</td>
+          <td>{{ format_date(r.visit_date) }}</td>
+          <td class="cell-diagnosis" title="{{ r.diagnosis }}">{{ r.diagnosis }}</td>
+          <td>{{ '%.2f'|format(r.weight) if r.weight else '—' }} kg</td>
+          <td>{{ '%.1f'|format(r.temperature) if r.temperature else '—' }} °C</td>
+          <td class="ta-right">
+            <div class="row-actions">
+              <a href="{{ url_for('pet_profile', pet_id=r.pet_id) }}" class="icon-btn" title="Open patient">{{ icon('eye', 16) }}</a>
+              <form method="post" action="{{ url_for('medical_record_delete', record_id=r.record_id) }}" class="inline" data-confirm="Delete this medical record?">
+                <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state("No medical records yet", "Add the first visit record to get started.", "medical") }}
+  {% endif %}
+</div>
+{% endblock %}

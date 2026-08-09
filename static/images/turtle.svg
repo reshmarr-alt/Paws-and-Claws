@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Turtle">
+  <circle cx="100" cy="100" r="92" fill="#e0f5ec"/>
+  <path d="M100 40c22 0 40 18 40 40v20c0 22-18 40-40 40s-40-18-40-40V80c0-22 18-40 40-40Z" fill="#3f8a5a"/>
+  <path d="M80 50c10-6 30-6 40 0" fill="none" stroke="#2f6b45" stroke-width="4" stroke-linecap="round"/>
+  <path d="M100 48v88" stroke="#2f6b45" stroke-width="4"/>
+  <path d="M68 80h64M62 100h76" stroke="#2f6b45" stroke-width="4"/>
+  <path d="M76 66c8-4 40-4 48 0" fill="none" stroke="#2f6b45" stroke-width="4" stroke-linecap="round"/>
+  <path d="M78 108c8 4 36 4 44 0" fill="none" stroke="#2f6b45" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="84" cy="132" rx="12" ry="7" fill="#3f8a5a" transform="rotate(-8 84 132)"/>
+  <ellipse cx="116" cy="132" rx="12" ry="7" fill="#3f8a5a" transform="rotate(8 116 132)"/>
+  <circle cx="74" cy="60" r="6" fill="#2b5236"/>
+  <circle cx="126" cy="60" r="6" fill="#2b5236"/>
+  <circle cx="75" cy="59" r="2" fill="#fff"/>
+  <circle cx="125" cy="59" r="2" fill="#fff"/>
+  <path d="M92 70h16" stroke="#2b5236" stroke-width="3" stroke-linecap="round"/>
+</svg>

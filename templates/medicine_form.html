@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>{{ 'Edit Medicine' if medicine else 'Add Medicine' }}</h2>
+        <p>{{ 'Update this medicine below.' if medicine else 'Add a new medicine to the inventory.' }}</p>
+      </div>
+      <a href="{{ url_for('medicines') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All medicines</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="name">Medicine Name *</label>
+        <div class="input-wrap">{{ icon('pill', 18) }}
+          <input type="text" id="name" name="name" value="{{ medicine.name if medicine else '' }}" required placeholder="e.g. Amoxicillin">
+        </div>
+      </div>
+      <div class="field">
+        <label for="category">Category *</label>
+        <div class="input-wrap">{{ icon('medicines', 18) }}
+          <input type="text" id="category" name="category" value="{{ medicine.category if medicine else '' }}" required placeholder="e.g. Antibiotic">
+        </div>
+      </div>
+      <div class="field">
+        <label for="quantity">Quantity *</label>
+        <div class="input-wrap">{{ icon('medicines', 18) }}
+          <input type="number" min="0" id="quantity" name="quantity" value="{{ medicine.quantity if medicine else '' }}" required placeholder="e.g. 50">
+        </div>
+      </div>
+      <div class="field">
+        <label for="unit">Unit *</label>
+        <div class="input-wrap">{{ icon('droplet', 18) }}
+          <input type="text" id="unit" name="unit" value="{{ medicine.unit if medicine else '' }}" required placeholder="e.g. tablets, ml, sachets">
+        </div>
+      </div>
+      <div class="field">
+        <label for="price">Price per Unit (Rs) *</label>
+        <div class="input-wrap">{{ icon('money', 18) }}
+          <input type="number" step="0.01" min="0" id="price" name="price" value="{{ medicine.price if medicine else '' }}" required placeholder="e.g. 45.50">
+        </div>
+      </div>
+      <div class="field">
+        <label for="expiry_date">Expiry Date *</label>
+        <div class="input-wrap">{{ icon('calendar', 18) }}
+          <input type="date" id="expiry_date" name="expiry_date" value="{{ medicine.expiry_date.strftime('%Y-%m-%d') if medicine else '' }}" required>
+        </div>
+      </div>
+      <div class="field field-full">
+        <label for="supplier">Supplier</label>
+        <div class="input-wrap">{{ icon('pin', 18) }}
+          <input type="text" id="supplier" name="supplier" value="{{ medicine.supplier if medicine else '' }}" placeholder="e.g. VetMed Distributors">
+        </div>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} {{ 'Save Changes' if medicine else 'Add Medicine' }}</button>
+        <a href="{{ url_for('medicines') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

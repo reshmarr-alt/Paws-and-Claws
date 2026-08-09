@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, pet_avatar, empty_state %}
+
+{% block content %}
+{# ============ STAT CARDS ============ #}
+<div class="stats-grid">
+  <a href="{{ url_for('pets') }}" class="stat-card tone-green">
+    <div class="stat-icon">{{ icon('paw') }}</div>
+    <div class="stat-meta"><span>Registered Pets</span><strong>{{ stats.pets }}</strong></div>
+  </a>
+  <a href="{{ url_for('owners') }}" class="stat-card tone-blue">
+    <div class="stat-icon">{{ icon('owners') }}</div>
+    <div class="stat-meta"><span>Registered Owners</span><strong>{{ stats.owners }}</strong></div>
+  </a>
+  <a href="{{ url_for('veterinarians') }}" class="stat-card tone-amber">
+    <div class="stat-icon">{{ icon('vets') }}</div>
+    <div class="stat-meta"><span>Veterinarians</span><strong>{{ stats.vets }}</strong></div>
+  </a>
+  <a href="{{ url_for('appointments') }}" class="stat-card tone-coral">
+    <div class="stat-icon">{{ icon('appointments') }}</div>
+    <div class="stat-meta"><span>Today's Appointments</span><strong>{{ stats.appointments_today }}</strong></div>
+  </a>
+  <a href="{{ url_for('medicines') }}" class="stat-card tone-mint">
+    <div class="stat-icon">{{ icon('medicines') }}</div>
+    <div class="stat-meta"><span>Medicines In Stock</span><strong>{{ stats.medicines }}</strong></div>
+  </a>
+  <a href="{{ url_for('billing') }}" class="stat-card tone-purple">
+    <div class="stat-icon">{{ icon('billing') }}</div>
+    <div class="stat-meta"><span>Pending Bills</span><strong>{{ stats.pending_bills }}</strong><em>{{ money(stats.pending_amount) }}</em></div>
+  </a>
+  <a href="{{ url_for('reports') }}" class="stat-card stat-wide tone-gold">
+    <div class="stat-icon">{{ icon('money') }}</div>
+    <div class="stat-meta"><span>Today's Revenue</span><strong>{{ money(stats.revenue_today) }}</strong></div>
+  </a>
+</div>
+
+<div class="dash-grid">
+  {# ============ TODAY'S APPOINTMENTS ============ #}
+  <section class="card dash-col">
+    <div class="card-head">
+      <div>
+        <h2>Today's Appointments</h2>
+        <p>{{ today_appointments|length }} visit(s) scheduled for today</p>
+      </div>
+      <a href="{{ url_for('appointment_new') }}" class="btn btn-sm btn-primary">{{ icon('plus', 15) }} Book</a>
+    </div>
+    {% if today_appointments %}
+    <div class="appt-list">
+      {% for a in today_appointments %}
+      <div class="appt-row">
+        <div class="appt-time">{{ a.appointment_time }}</div>
+        <div class="appt-body">
+          <div class="appt-title">
+            <strong>{{ a.pet_name }}</strong>
+            <span class="species-tag">{{ a.species }}</span>
+          </div>
+          <div class="appt-meta">
+            <span>{{ icon('user', 13) }} {{ a.owner_name }}</span>
+            <span>{{ icon('vets', 13) }} {{ a.vet_name }}</span>
+          </div>
+        </div>
+        {{ status_pill(a.status) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state("No appointments today", "Book the first visit to get started.") }}
+    {% endif %}
+  </section>
+
+  {# ============ QUICK ACTIONS ============ #}
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Quick Actions</h2><p>Common tasks, one click away</p></div>
+    </div>
+    <div class="quick-grid">
+      <a href="{{ url_for('pet_new') }}" class="quick-action"><div class="qa-icon tone-green">{{ icon('paw') }}</div><span>Register Pet</span></a>
+      <a href="{{ url_for('owner_new') }}" class="quick-action"><div class="qa-icon tone-blue">{{ icon('owners') }}</div><span>Register Owner</span></a>
+      <a href="{{ url_for('appointment_new') }}" class="quick-action"><div class="qa-icon tone-amber">{{ icon('appointments') }}</div><span>Book Appointment</span></a>
+      <a href="{{ url_for('medical_record_new') }}" class="quick-action"><div class="qa-icon tone-coral">{{ icon('medical') }}</div><span>Add Medical Record</span></a>
+      <a href="{{ url_for('treatment_new') }}" class="quick-action"><div class="qa-icon tone-mint">{{ icon('treatments') }}</div><span>Add Treatment</span></a>
+      <a href="{{ url_for('bill_new') }}" class="quick-action"><div class="qa-icon tone-purple">{{ icon('billing') }}</div><span>Generate Bill</span></a>
+    </div>
+  </section>
+</div>
+
+{# ============ RECENT PATIENTS ============ #}
+<section class="card">
+  <div class="card-head">
+    <div><h2>Recent Patients</h2><p>Latest visits recorded at the hospital</p></div>
+    <a href="{{ url_for('medical_records') }}" class="btn btn-sm btn-outline">View all</a>
+  </div>
+  {% if recent_patients %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Patient</th><th>Owner</th><th>Vet</th><th>Visit Date</th><th>Diagnosis</th><th>Weight</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent_patients %}
+        <tr>
+          <td>
+            <a href="{{ url_for('pet_profile', pet_id=r.pet_id) }}" class="cell-pet">
+              {{ pet_avatar(r.species, 34, '') }}
+              <span><strong>{{ r.pet_name }}</strong><small>{{ r.species }}</small></span>
+            </a>
+          </td>
+          <td>{{ r.owner_name }}</td>
+          <td>{{ r.vet_name }}</td>
+          <td>{{ format_date(r.visit_date) }}</td>
+          <td class="cell-diagnosis" title="{{ r.diagnosis }}">{{ r.diagnosis }}</td>
+          <td>{{ '%.2f'|format(r.weight) if r.weight else '—' }} kg</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state("No visits yet", "Add a medical record to see recent patients here.") }}
+  {% endif %}
+</section>
+{% endblock %}

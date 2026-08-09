@@ -1,0 +1,70 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <span class="section-eyebrow">About {{ hospital.name }}</span>
+    <h1>A neighbourhood clinic with hospital facilities</h1>
+    <p>{{ hospital.tagline }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="about-grid">
+    <div class="about-story">
+      <h2>Why we started</h2>
+      <p>{{ hospital.name }} began with a simple observation: most pet owners do not need a faceless institution.
+        They need someone who remembers their dog's name, their cat's favourite scratch spot, and their rabbit's
+        complicated feelings about being picked up.</p>
+      <p>So we built the kind of hospital we wished existed for our own pets. A small, steady team. Real
+        conversations about treatment, including honest talk about cost. Records that follow your pet across every
+        visit, so nothing is lost or repeated. And a building with everything — laboratory, imaging, pharmacy,
+        surgery — so your pet is never shuttled between strangers.</p>
+      {% if hospital.founded %}
+      <p class="about-founded">{{ icon('sparkle', 15) }} Caring for pets since {{ hospital.founded }}.</p>
+      {% endif %}
+    </div>
+    <div class="about-side">
+      <div class="about-figure">
+        <div class="about-figure-art">
+          <img src="{{ url_for('static', filename='images/dog.svg') }}" alt="A dog waiting patiently">
+          <img src="{{ url_for('static', filename='images/cat.svg') }}" alt="A cat enjoying a chin scratch">
+        </div>
+      </div>
+      <div class="about-principles">
+        <h3>How we work</h3>
+        <div class="principle-row"><span class="principle-num">01</span><p><strong>Explain first.</strong> You will never leave without understanding what we found and why.</p></div>
+        <div class="principle-row"><span class="principle-num">02</span><p><strong>Be honest.</strong> If a treatment is optional, we say so. If it is urgent, we say that too.</p></div>
+        <div class="principle-row"><span class="principle-num">03</span><p><strong>Stay calm.</strong> Low-stress handling for your pet, and patience for their worried humans.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="section-head">
+    <span class="section-eyebrow">The hospital</span>
+    <h2>What you will find when you visit</h2>
+    <p>A quick look at the numbers that matter.</p>
+  </div>
+  <div class="stats-band">
+    <div class="stats-band-item">
+      <strong>{{ vets|length }}</strong>
+      <span>veterinarians</span>
+    </div>
+    <div class="stats-band-item">
+      <strong>{{ facilities|length }}</strong>
+      <span>facilities under one roof</span>
+    </div>
+    <div class="stats-band-item">
+      <strong>Mon–Sat</strong>
+      <span>consultation hours</span>
+    </div>
+    <div class="stats-band-item">
+      <strong>24x7</strong>
+      <span>emergency care</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

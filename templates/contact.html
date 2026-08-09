@@ -1,0 +1,61 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <span class="section-eyebrow">Contact</span>
+    <h1>Talk to us before you visit</h1>
+    <p>Call us, write to us, or just turn up during consultation hours.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="contact-layout">
+    <div class="contact-info">
+      <div class="contact-row">
+        <div class="contact-row-icon tone-green">{{ icon('phone', 20) }}</div>
+        <div>
+          <h3>Phone</h3>
+          <p>{{ hospital.phone }}</p>
+          <p class="muted">Reception answers during consultation hours. For emergencies call the same number — we keep a vet on call at all times.</p>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-row-icon tone-blue">{{ icon('mail', 20) }}</div>
+        <div>
+          <h3>Email</h3>
+          <p>{{ hospital.email }}</p>
+          <p class="muted">For non-urgent questions, records requests, and prescription refills.</p>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-row-icon tone-amber">{{ icon('clock', 20) }}</div>
+        <div>
+          <h3>Consultation hours</h3>
+          <p>{{ hospital.hours }}</p>
+          <p class="muted">Emergency care is available around the clock.</p>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-row-icon tone-coral">{{ icon('pin', 20) }}</div>
+        <div>
+          <h3>Address</h3>
+          <p>{{ hospital.address }}</p>
+          <p class="muted">Plenty of parking outside, and the pharmacy is right by the entrance.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-qr-card">
+      <span class="section-eyebrow">Our details, ready to scan</span>
+      <h3>Save our contact card</h3>
+      <p>Point your phone camera at this code to keep our number and address handy.</p>
+      <div class="contact-qr">
+        <img src="{{ url_for('hospital_qr') }}" alt="QR code with hospital contact details" width="180" height="180">
+      </div>
+      <p class="muted small">No passwords or private information in this code — just public contact details.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

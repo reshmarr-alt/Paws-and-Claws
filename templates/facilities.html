@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="toolbar-info">
+    <h2>Hospital Facilities</h2>
+    <p>Everything we offer under one roof</p>
+  </div>
+</div>
+
+{% if facilities %}
+<div class="facility-grid">
+  {% for f in facilities %}
+  {% set tone = ['green', 'blue', 'amber', 'coral', 'mint', 'purple', 'gold'][loop.index0 % 7] %}
+  <div class="facility-card">
+    <div class="facility-icon tone-{{ tone }}">{{ icon(f.icon, 26) }}</div>
+    <h3>{{ f.name }}</h3>
+    <p>{{ f.description }}</p>
+    <span class="avail-pill avail-{{ f.availability|lower|replace(' ', '-') }}">{{ f.availability }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  {{ empty_state("No facilities found", "Facilities will appear here.", "facilities") }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon, pet_avatar %}
+
+{% block content %}
+<section class="section">
+  <div class="pet-public-card">
+    <div class="pet-public-hero">
+      <div class="pet-public-avatar">
+        {{ pet_avatar(pet.species, 120, pet.species|lower) }}
+      </div>
+      <div>
+        <span class="section-eyebrow">Patient profile</span>
+        <h1>{{ pet.name }}</h1>
+        <p>{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %} · {{ 'Female' if pet.gender == 'F' else 'Male' }}</p>
+        <p class="muted">A {{ hospital.name }} patient since their first visit.</p>
+      </div>
+    </div>
+
+    <div class="pet-public-details">
+      <div class="pet-detail-item">
+        <span class="pet-detail-icon tone-green">{{ icon('calendar', 18) }}</span>
+        <div><span>Date of birth</span><strong>{{ format_date(pet.date_of_birth) }} ({{ pet_age(pet.date_of_birth) }})</strong></div>
+      </div>
+      <div class="pet-detail-item">
+        <span class="pet-detail-icon tone-blue">{{ icon('weight', 18) }}</span>
+        <div><span>Weight</span><strong>{{ '%.1f'|format(pet.weight) if pet.weight else 'Not recorded' }} kg</strong></div>
+      </div>
+      <div class="pet-detail-item">
+        <span class="pet-detail-icon tone-amber">{{ icon('droplet', 18) }}</span>
+        <div><span>Colour</span><strong>{{ pet.color or 'Not recorded' }}</strong></div>
+      </div>
+      <div class="pet-detail-item">
+        <span class="pet-detail-icon tone-coral">{{ icon('syringe', 18) }}</span>
+        <div><span>Vaccination status</span><strong>{{ pet.vaccination_status }}</strong></div>
+      </div>
+      <div class="pet-detail-item">
+        <span class="pet-detail-icon tone-purple">{{ icon('owners', 18) }}</span>
+        <div><span>Guardian</span><strong>{{ pet.owner_name }}</strong></div>
+      </div>
+    </div>
+
+    <div class="pet-public-foot">
+      {{ icon('shield', 16) }} This page shows only basic information for identification. Medical history is kept private and is shared only with the owner.
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-card card">
+    <div class="error-code">{{ code }}</div>
+    <div class="error-icon">{{ icon('paw', 48) }}</div>
+    <h2>{{ title }}</h2>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">{{ icon('dashboard', 16) }} Go to Dashboard</a>
+      <a href="{{ url_for('home') }}" class="btn btn-ghost">Visit Homepage</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

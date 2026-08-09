@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>{{ 'Edit Veterinarian' if vet else 'Add Veterinarian' }}</h2>
+        <p>{{ 'Update this doctor’s details.' if vet else 'Add a new doctor to the team.' }}</p>
+      </div>
+      <a href="{{ url_for('veterinarians') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All veterinarians</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="name">Full Name *</label>
+        <div class="input-wrap">{{ icon('user', 18) }}
+          <input type="text" id="name" name="name" value="{{ vet.name if vet else '' }}" required placeholder="e.g. Dr. Paw McFluff">
+        </div>
+      </div>
+      <div class="field">
+        <label for="role">Role</label>
+        <div class="input-wrap">{{ icon('vets', 18) }}
+          <input type="text" id="role" name="role" value="{{ vet.role if vet else '' }}" placeholder="e.g. Chief Veterinarian">
+        </div>
+      </div>
+      <div class="field">
+        <label for="specialization">Specialization *</label>
+        <select id="specialization" name="specialization" required>
+          <option value="">Choose specialization</option>
+          {% for s in specializations %}
+            <option value="{{ s }}" {{ 'selected' if vet and vet.specialization == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="phone">Phone *</label>
+        <div class="input-wrap">{{ icon('phone', 18) }}
+          <input type="text" id="phone" name="phone" value="{{ vet.phone if vet else '' }}" required placeholder="Contact number">
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap">{{ icon('mail', 18) }}
+          <input type="email" id="email" name="email" value="{{ vet.email if vet else '' }}" placeholder="doctor@example.com">
+        </div>
+      </div>
+      <div class="field">
+        <label for="availability">Availability *</label>
+        <select id="availability" name="availability" required>
+          {% for a in ['Available', 'Busy', 'On Leave'] %}
+            <option value="{{ a }}" {{ 'selected' if vet and vet.availability == a }}>{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="experience">Experience (years)</label>
+        <div class="input-wrap">{{ icon('clock', 18) }}
+          <input type="number" min="0" id="experience" name="experience" value="{{ vet.experience if vet else '' }}" placeholder="e.g. 8">
+        </div>
+      </div>
+
+      <div class="field field-full">
+        <label for="bio">Short bio (shown to visitors)</label>
+        <div class="input-wrap">{{ icon('quote', 18) }}
+          <textarea id="bio" name="bio" rows="3" placeholder="A sentence or two about this veterinarian's approach.">{{ vet.bio if vet else '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} {{ 'Save Changes' if vet else 'Add Veterinarian' }}</button>
+        <a href="{{ url_for('veterinarians') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill %}
+
+{% block content %}
+<div class="invoice-toolbar no-print">
+  <a href="{{ url_for('billing') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All invoices</a>
+  <div class="invoice-actions">
+    {% if bill.payment_status == 'Pending' %}
+    <form method="post" action="{{ url_for('bill_mark_paid', bill_id=bill.bill_id) }}" class="inline">
+      <select name="method">
+        {% for m in ['Cash', 'Card', 'UPI'] %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">{{ icon('check', 14) }} Mark as Paid</button>
+    </form>
+    {% endif %}
+    <button class="btn btn-sm btn-primary" onclick="window.print()">{{ icon('print', 14) }} Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="invoice-sheet">
+  <div class="invoice-head">
+    <div class="invoice-brand">
+      <img src="{{ url_for('static', filename='images/logo-mark.svg') }}" alt="Paws & Claws">
+      <div>
+        <strong>Paws &amp; Claws</strong>
+        <span>Veterinary Hospital</span>
+      </div>
+    </div>
+    <div class="invoice-meta">
+      <h2>INVOICE</h2>
+      <p>#{{ '%04d'|format(bill.bill_id) }}</p>
+      <p>{{ format_date(bill.bill_date) }}</p>
+      <p>{{ status_pill(bill.payment_status) }}</p>
+    </div>
+  </div>
+
+  <div class="invoice-parties">
+    <div>
+      <span class="inv-label">Hospital</span>
+      <p><strong>Paws &amp; Claws Veterinary Hospital</strong></p>
+      <p>12 Rose Avenue, MG Road, Pune</p>
+      <p>+91 98765 43210 · care@pawsandclaws.in</p>
+    </div>
+    <div>
+      <span class="inv-label">Billed To</span>
+      <p><strong>{{ bill.owner_name }}</strong></p>
+      <p>{{ bill.owner_phone or '—' }}</p>
+      <p>{{ bill.owner_address or '—' }}</p>
+    </div>
+    <div>
+      <span class="inv-label">Patient</span>
+      <p><strong>{{ bill.pet_name }}</strong> ({{ bill.species }})</p>
+      <p>Breed: {{ bill.breed or '—' }} · Color: {{ bill.color or '—' }}</p>
+      <p>DOB: {{ format_date(bill.date_of_birth) }}</p>
+      {% if bill.appointment_date %}<p>Visit: {{ format_date(bill.appointment_date) }} {% if bill.vet_name %}· {{ bill.vet_name }}{% endif %}</p>{% endif %}
+    </div>
+  </div>
+
+  <table class="invoice-table">
+    <thead>
+      <tr><th>Description</th><th class="ta-right">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Consultation Fee</td><td class="ta-right">{{ money(bill.consultation_fee) }}</td></tr>
+      <tr><td>Treatment Charges</td><td class="ta-right">{{ money(bill.treatment_charges) }}</td></tr>
+      <tr><td>Medicine Charges</td><td class="ta-right">{{ money(bill.medicine_charges) }}</td></tr>
+      <tr><td>Other Charges</td><td class="ta-right">{{ money(bill.other_charges) }}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="invoice-total-row">
+    <div class="invoice-note">
+      {% if bill.payment_method %}
+        <p>Payment method: <strong>{{ bill.payment_method }}</strong></p>
+      {% endif %}
+      <p>Thank you for trusting Paws &amp; Claws with your pet's care. 🐾</p>
+    </div>
+    <div class="invoice-total-box">
+      <span>Total Amount</span>
+      <strong>{{ money(bill.total) }}</strong>
+    </div>
+  </div>
+
+  <div class="invoice-foot">
+    <p>This is a computer-generated invoice from the Paws &amp; Claws Hospital Management System.</p>
+  </div>
+</div>
+{% endblock %}

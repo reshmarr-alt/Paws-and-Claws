@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <form method="get" class="search-bar">
+    {{ icon('search', 16) }}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by pet name, breed or owner...">
+    <select name="species" class="select-inline">
+      <option value="">All species</option>
+      {% for s in species_list %}
+        <option value="{{ s }}" {{ 'selected' if species == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    {% if q or species %}<a href="{{ url_for('pets') }}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('pet_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Register Pet</a>
+</div>
+
+{% if pets %}
+<div class="pet-grid">
+  {% for p in pets %}
+  <a href="{{ url_for('pet_profile', pet_id=p.pet_id) }}" class="pet-card tone-{{ p.species|lower }}">
+    <div class="pet-card-top">
+      {{ pet_avatar(p.species, 64) }}
+      <span class="pet-gender">{{ '♀' if p.gender == 'F' else '♂' }}</span>
+    </div>
+    <h3>{{ p.name }}</h3>
+    <p class="pet-breed">{{ p.species }}{% if p.breed %} · {{ p.breed }}{% endif %}</p>
+    <div class="pet-card-meta">
+      <span>{{ icon('calendar', 13) }} {{ format_date(p.date_of_birth) }}</span>
+      <span>{{ icon('weight', 13) }} {{ '%.1f'|format(p.weight) if p.weight else '—' }} kg</span>
+    </div>
+    <div class="pet-card-foot">
+      <span class="pet-owner">{{ p.owner_name }}</span>
+      <span class="vacc-pill {{ 'due' if p.vaccination_status == 'Due' else '' }}">{{ p.vaccination_status }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+  {% if q or species %}
+    {{ empty_state("No pets match your search", "Try a different name, breed or species.", "paw") }}
+  {% else %}
+    {{ empty_state("No pets registered yet", "Every pet at the hospital starts with a simple record — add the first one.", "paw", cta="Register Pet", cta_href=url_for('pet_new')) }}
+  {% endif %}
+{% endif %}
+{% endblock %}

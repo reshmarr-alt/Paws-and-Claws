@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>{{ 'Edit Appointment' if appointment else 'Book Appointment' }}</h2>
+        <p>{{ 'Update this visit below.' if appointment else 'Schedule a visit for a pet.' }}</p>
+      </div>
+      <a href="{{ url_for('appointments') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All appointments</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="pet_id">Pet *</label>
+        <select id="pet_id" name="pet_id" required>
+          <option value="">Choose pet</option>
+          {% for p in pets %}
+            <option value="{{ p.pet_id }}" {{ 'selected' if appointment and appointment.pet_id == p.pet_id }}>
+              {{ p.pet_name }} ({{ p.species }}) — {{ p.owner_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="vet_id">Veterinarian *</label>
+        <select id="vet_id" name="vet_id" required>
+          <option value="">Choose veterinarian</option>
+          {% for v in vets %}
+            <option value="{{ v.vet_id }}" {{ 'selected' if appointment and appointment.vet_id == v.vet_id }}>
+              {{ v.name }} — {{ v.specialization }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="appointment_date">Date *</label>
+        <div class="input-wrap">{{ icon('calendar', 18) }}
+          <input type="date" id="appointment_date" name="appointment_date"
+                 value="{{ appointment.appointment_date.strftime('%Y-%m-%d') if appointment else '' }}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="appointment_time">Time *</label>
+        <div class="input-wrap">{{ icon('clock', 18) }}
+          <input type="time" id="appointment_time" name="appointment_time"
+                 value="{{ appointment.appointment_time if appointment else '' }}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for s in statuses %}
+            <option value="{{ s }}" {{ 'selected' if (appointment and appointment.status == s) or (not appointment and s == 'Scheduled') }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-full">
+        <label for="reason">Reason for Visit</label>
+        <div class="input-wrap">{{ icon('heart', 18) }}
+          <input type="text" id="reason" name="reason" value="{{ appointment.reason if appointment else '' }}" placeholder="e.g. Annual vaccination, fever, wound dressing...">
+        </div>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} {{ 'Save Changes' if appointment else 'Book Appointment' }}</button>
+        <a href="{{ url_for('appointments') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

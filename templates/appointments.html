@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <form method="get" class="search-bar">
+    {{ icon('search', 16) }}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search pet, owner or vet...">
+    <select name="status" class="select-inline">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if status == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    {% if q or status %}<a href="{{ url_for('appointments') }}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('appointment_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Book Appointment</a>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <div><h2>All Appointments</h2><p>{{ appointments|length }} appointment(s)</p></div>
+  </div>
+  {% if appointments %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Pet</th><th>Owner</th><th>Veterinarian</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th class="ta-right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><a href="{{ url_for('pet_profile', pet_id=a.pet_id) }}" class="cell-pet">{{ pet_avatar(a.species, 30) }}<span><strong>{{ a.pet_name }}</strong><small>{{ a.species }}</small></span></a></td>
+          <td>{{ a.owner_name }}</td>
+          <td>{{ a.vet_name }}</td>
+          <td>{{ format_date(a.appointment_date) }}</td>
+          <td>{{ a.appointment_time }}</td>
+          <td class="cell-diagnosis" title="{{ a.reason or '' }}">{{ a.reason or '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('appointment_status', appt_id=a.appointment_id) }}" class="inline status-form">
+              <select name="status" onchange="this.form.submit()" class="pill-select {{ a.status|lower }}">
+                {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if a.status == s }}>{{ s }}</option>{% endfor %}
+              </select>
+            </form>
+          </td>
+          <td class="ta-right">
+            <div class="row-actions">
+              <a href="{{ url_for('appointment_edit', appt_id=a.appointment_id) }}" class="icon-btn" title="Edit">{{ icon('edit', 16) }}</a>
+              <form method="post" action="{{ url_for('appointment_delete', appt_id=a.appointment_id) }}" class="inline" data-confirm="Delete this appointment?">
+                <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state("No appointments found", "Try a different search or book a new appointment.", "appointments") }}
+  {% endif %}
+</div>
+{% endblock %}

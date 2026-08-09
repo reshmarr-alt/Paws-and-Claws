@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>Generate Bill</h2>
+        <p>Create an invoice for a pet's treatment.</p>
+      </div>
+      <a href="{{ url_for('billing') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All invoices</a>
+    </div>
+
+    <form method="post" class="form-grid" novalidate id="billForm">
+      <div class="field field-full">
+        <label for="pet_id">Pet *</label>
+        <select id="pet_id" name="pet_id" required>
+          <option value="">Choose pet</option>
+          {% for p in pets %}
+            <option value="{{ p.pet_id }}">{{ p.pet_name }} ({{ p.species }}) — {{ p.owner_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="appointment_id">Appointment ID</label>
+        <div class="input-wrap">{{ icon('appointments', 18) }}
+          <input type="number" min="1" id="appointment_id" name="appointment_id" placeholder="Optional appointment number">
+        </div>
+      </div>
+      <div class="field">
+        <label for="consultation_fee">Consultation Fee (Rs)</label>
+        <div class="input-wrap">{{ icon('stethoscope', 18) }}
+          <input type="number" step="0.01" min="0" id="consultation_fee" name="consultation_fee" value="0" placeholder="e.g. 300" class="bill-input">
+        </div>
+      </div>
+      <div class="field">
+        <label for="treatment_charges">Treatment Charges (Rs)</label>
+        <div class="input-wrap">{{ icon('treatments', 18) }}
+          <input type="number" step="0.01" min="0" id="treatment_charges" name="treatment_charges" value="0" placeholder="e.g. 1200" class="bill-input">
+        </div>
+      </div>
+      <div class="field">
+        <label for="medicine_charges">Medicine Charges (Rs)</label>
+        <div class="input-wrap">{{ icon('pill', 18) }}
+          <input type="number" step="0.01" min="0" id="medicine_charges" name="medicine_charges" value="0" placeholder="e.g. 450" class="bill-input">
+        </div>
+      </div>
+      <div class="field">
+        <label for="other_charges">Other Charges (Rs)</label>
+        <div class="input-wrap">{{ icon('money', 18) }}
+          <input type="number" step="0.01" min="0" id="other_charges" name="other_charges" value="0" placeholder="e.g. 100" class="bill-input">
+        </div>
+      </div>
+      <div class="field">
+        <label for="payment_status">Payment Status *</label>
+        <select id="payment_status" name="payment_status">
+          {% for s in statuses %}
+            <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="payment_method">Payment Method</label>
+        <select id="payment_method" name="payment_method">
+          <option value="">Not chosen</option>
+          {% for m in methods %}
+            <option value="{{ m }}">{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="bill-total field-full">
+        <span>Total Amount</span>
+        <strong id="billTotal">Rs 0.00</strong>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} Generate Bill &amp; Invoice</button>
+        <a href="{{ url_for('billing') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

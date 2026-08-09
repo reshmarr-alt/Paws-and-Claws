@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, empty_state %}
+
+{% block content %}
+<div class="stats-grid stats-grid-5">
+  <div class="stat-card tone-green">
+    <div class="stat-icon">{{ icon('paw') }}</div>
+    <div class="stat-meta"><span>Total Pets</span><strong>{{ totals.pets }}</strong></div>
+  </div>
+  <div class="stat-card tone-blue">
+    <div class="stat-icon">{{ icon('appointments') }}</div>
+    <div class="stat-meta"><span>Total Appointments</span><strong>{{ totals.appointments }}</strong></div>
+  </div>
+  <div class="stat-card tone-coral">
+    <div class="stat-icon">{{ icon('billing') }}</div>
+    <div class="stat-meta"><span>Paid Invoices</span><strong>{{ totals.paid_bills }}</strong></div>
+  </div>
+  <div class="stat-card tone-gold">
+    <div class="stat-icon">{{ icon('money') }}</div>
+    <div class="stat-meta"><span>Total Revenue</span><strong>{{ money(totals.revenue) }}</strong></div>
+  </div>
+  <div class="stat-card tone-purple">
+    <div class="stat-icon">{{ icon('reports') }}</div>
+    <div class="stat-meta"><span>Avg Bill Value</span><strong>{{ money(totals.avg_bill) }}</strong></div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  {# ===== PETS BY SPECIES ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Pets by Species</h2><p>How many pets we care for</p></div></div>
+    <div class="bar-chart">
+      {% for d in species_data %}
+      <div class="bar-col">
+        <div class="bar-value">{{ d.count }}</div>
+        <div class="bar-track"><div class="bar-fill tone-{{ {'Dog':'green','Cat':'blue','Rabbit':'amber','Bird':'sky','Hamster':'coral','Turtle':'mint'}[d.species] }}" style="height: {{ (d.count / max_species * 100) if max_species else 0 }}%"></div></div>
+        <div class="bar-label">{{ d.species }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ===== APPOINTMENTS BY VET ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Appointments per Vet</h2><p>Workload across the team</p></div></div>
+    <div class="h-bars">
+      {% for v in appts_by_vet %}
+      <div class="h-bar-row">
+        <span class="h-bar-name" title="{{ v.vet }}">{{ v.vet }}</span>
+        <div class="h-bar-track"><div class="h-bar-fill" style="width: {{ (v.n / max_vet * 100) if max_vet else 0 }}%"></div></div>
+        <span class="h-bar-count">{{ v.n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="dash-grid">
+  {# ===== APPOINTMENTS BY MONTH ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Appointments by Month</h2><p>Last 6 months</p></div></div>
+    <div class="bar-chart">
+      {% for d in month_data %}
+      <div class="bar-col">
+        <div class="bar-value">{{ d.count }}</div>
+        <div class="bar-track"><div class="bar-fill tone-green" style="height: {{ (d.count / max_month * 100) if max_month else 0 }}%"></div></div>
+        <div class="bar-label">{{ d.label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ===== REVENUE BY MONTH ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Revenue by Month</h2><p>Paid invoices, last 6 months</p></div></div>
+    <div class="bar-chart">
+      {% for d in revenue_data %}
+      <div class="bar-col">
+        <div class="bar-value">{{ money(d.amount) }}</div>
+        <div class="bar-track"><div class="bar-fill tone-gold" style="height: {{ (d.amount / max_revenue * 100) if max_revenue else 0 }}%"></div></div>
+        <div class="bar-label">{{ d.label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="dash-grid">
+  {# ===== MEDICINE HEALTH ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Medicine Inventory</h2><p>{{ med_total.n }} medicines · {{ med_total.qty }} units in stock</p></div></div>
+    <div class="med-health">
+      <div class="med-donut">
+        <div class="donut-center"><strong>{{ med_total.n }}</strong><span>medicines</span></div>
+      </div>
+      <div class="med-legend">
+        <div class="legend-row"><span class="legend-dot tone-green"></span><span>In Stock</span><strong>{{ med_status.ok }}</strong></div>
+        <div class="legend-row"><span class="legend-dot tone-amber"></span><span>Low Stock</span><strong>{{ med_status.low }}</strong></div>
+        <div class="legend-row"><span class="legend-dot tone-red"></span><span>Out of Stock</span><strong>{{ med_status.out }}</strong></div>
+      </div>
+    </div>
+    {% if expiring_soon %}
+    <div class="expiring">
+      <div class="expiring-title">{{ icon('alert', 15) }} Expiring within 60 days</div>
+      {% for e in expiring_soon %}
+      <div class="expiring-row"><span>{{ e.name }}</span><span>{{ format_date(e.expiry_date) }}</span></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  {# ===== PENDING BILLS ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Pending Payments</h2><p>Total outstanding: <strong>{{ money(pending_total) }}</strong></p></div>
+      <a href="{{ url_for('billing', status='Pending') }}" class="btn btn-sm btn-outline">View bills</a>
+    </div>
+    {% if pending_bills %}
+    <div class="mini-list">
+      {% for b in pending_bills %}
+      <div class="mini-row">
+        <div class="mini-main">
+          <strong>#{{ '%04d'|format(b.bill_id) }} · {{ b.pet_name }}</strong>
+          <small>{{ b.owner_name }} · {{ format_date(b.bill_date) }}</small>
+        </div>
+        <span class="money-chip">{{ money(b.total) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state("Nothing pending", "No unpaid invoices. Great job!", "billing") }}
+    {% endif %}
+  </section>
+</div>
+
+<div class="dash-grid">
+  {# ===== REVENUE BY METHOD ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Revenue by Payment Method</h2><p>How clients pay us</p></div></div>
+    <div class="h-bars">
+      {% for m in revenue_by_method %}
+      <div class="h-bar-row">
+        <span class="h-bar-name">{{ m.method }}</span>
+        <div class="h-bar-track"><div class="h-bar-fill tone-mint" style="width: {{ (m.amount / totals.revenue * 100) if totals.revenue else 0 }}%"></div></div>
+        <span class="h-bar-count">{{ money(m.amount) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ===== RECENT TREATMENTS ===== #}
+  <section class="card">
+    <div class="card-head"><div><h2>Recent Treatments</h2><p>Latest procedures performed</p></div></div>
+    {% if recent_treatments %}
+    <div class="mini-list">
+      {% for t in recent_treatments %}
+      <div class="mini-row">
+        <div class="mini-main">
+          <strong>{{ t.pet_name }} <span class="species-tag">{{ t.species }}</span></strong>
+          <small>{{ t.description }} · {{ t.vet_name }} · {{ format_date(t.treatment_date) }}</small>
+        </div>
+        <span class="money-chip">{{ money(t.cost) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state("No treatments yet", "Recorded treatments will appear here.", "treatments") }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

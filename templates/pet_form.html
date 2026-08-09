@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, pet_avatar %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div>
+        <h2>{{ 'Edit Pet' if pet else 'Register Pet' }}</h2>
+        <p>{{ 'Update the pet details below.' if pet else 'Add a new pet to the hospital.' }}</p>
+      </div>
+      {% if pet %}
+        <a href="{{ url_for('pet_profile', pet_id=pet.pet_id) }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} Back to profile</a>
+      {% else %}
+        <a href="{{ url_for('pets') }}" class="btn btn-sm btn-ghost">{{ icon('back', 15) }} All pets</a>
+      {% endif %}
+    </div>
+
+    {% if pet %}{{ pet_avatar(pet.species, 84) }}{% endif %}
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="name">Pet Name *</label>
+        <div class="input-wrap">{{ icon('paw', 18) }}
+          <input type="text" id="name" name="name" value="{{ pet.name if pet else '' }}" required placeholder="e.g. Max">
+        </div>
+      </div>
+      <div class="field">
+        <label for="species">Species *</label>
+        <select id="species" name="species" required>
+          <option value="">Choose species</option>
+          {% for s in species_list %}
+            <option value="{{ s }}" {{ 'selected' if pet and pet.species == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="breed">Breed</label>
+        <div class="input-wrap">{{ icon('paw', 18) }}
+          <input type="text" id="breed" name="breed" value="{{ pet.breed if pet else '' }}" placeholder="e.g. Golden Retriever">
+        </div>
+      </div>
+      <div class="field">
+        <label for="gender">Gender *</label>
+        <select id="gender" name="gender" required>
+          <option value="">Choose gender</option>
+          <option value="M" {{ 'selected' if pet and pet.gender == 'M' }}>Male</option>
+          <option value="F" {{ 'selected' if pet and pet.gender == 'F' }}>Female</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="date_of_birth">Date of Birth *</label>
+        <div class="input-wrap">{{ icon('calendar', 18) }}
+          <input type="date" id="date_of_birth" name="date_of_birth" value="{{ pet.date_of_birth.strftime('%Y-%m-%d') if pet else '' }}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="weight">Weight (kg)</label>
+        <div class="input-wrap">{{ icon('weight', 18) }}
+          <input type="number" step="0.01" min="0" id="weight" name="weight" value="{{ pet.weight if pet else '' }}" placeholder="e.g. 12.5">
+        </div>
+      </div>
+      <div class="field">
+        <label for="color">Color</label>
+        <div class="input-wrap">{{ icon('droplet', 18) }}
+          <input type="text" id="color" name="color" value="{{ pet.color if pet else '' }}" placeholder="e.g. Golden">
+        </div>
+      </div>
+      <div class="field">
+        <label for="owner_id">Owner *</label>
+        <select id="owner_id" name="owner_id" required>
+          <option value="">Choose owner</option>
+          {% for o in owners %}
+            <option value="{{ o.owner_id }}" {{ 'selected' if pet and pet.owner_id == o.owner_id }}>{{ o.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="vaccination_status">Vaccination Status *</label>
+        <select id="vaccination_status" name="vaccination_status" required>
+          {% for v in ['Up to date', 'Due', 'Not vaccinated'] %}
+            <option value="{{ v }}" {{ 'selected' if pet and pet.vaccination_status == v }}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} {{ 'Save Changes' if pet else 'Register Pet' }}</button>
+        <a href="{{ url_for('pets') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

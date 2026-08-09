@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <form method="get" class="search-bar">
+    {{ icon('search', 16) }}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name, phone or email...">
+    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    {% if q %}<a href="{{ url_for('owners') }}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('owner_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Register Owner</a>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <div><h2>All Owners</h2><p>{{ owners|length }} owner(s) found</p></div>
+  </div>
+  {% if owners %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Owner</th><th>Phone</th><th>Email</th><th>Address</th><th>Registered</th><th class="ta-right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for o in owners %}
+        <tr>
+          <td>
+            <a href="{{ url_for('owner_profile', owner_id=o.owner_id) }}" class="cell-user">
+              <span class="mini-avatar tone-blue">{{ o.name[:1] }}</span>
+              <span><strong>{{ o.name }}</strong><small>ID {{ '%03d'|format(o.owner_id) }}</small></span>
+            </a>
+          </td>
+          <td>{{ o.phone or '—' }}</td>
+          <td>{{ o.email or '—' }}</td>
+          <td class="cell-muted">{{ o.address or '—' }}</td>
+          <td>{{ format_date(o.created_at) }}</td>
+          <td class="ta-right">
+            <div class="row-actions">
+              <a href="{{ url_for('owner_profile', owner_id=o.owner_id) }}" class="icon-btn" title="View">{{ icon('eye', 16) }}</a>
+              <a href="{{ url_for('owner_edit', owner_id=o.owner_id) }}" class="icon-btn" title="Edit">{{ icon('edit', 16) }}</a>
+              <form method="post" action="{{ url_for('owner_delete', owner_id=o.owner_id) }}" class="inline" data-confirm="Delete {{ o.name }} and all their pets?">
+                <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {% if q %}
+      {{ empty_state("No owners match your search", "Try a different name, phone number or email.", "owners") }}
+    {% else %}
+      {{ empty_state("No owners registered yet", "An owner record is the first step before registering their pet.", "owners", cta="Register Owner", cta_href=url_for('owner_new')) }}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

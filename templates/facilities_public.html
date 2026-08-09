@@ -1,0 +1,37 @@
+{% extends "public_base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <span class="section-eyebrow">Facilities</span>
+    <h1>One building, everything included</h1>
+    <p>No referrals for the basics, no running between clinics. This is what is under our roof.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="facility-grid facility-grid-wide">
+    {% for f in facilities %}
+    {% set tone = ['green', 'blue', 'amber', 'coral', 'mint', 'purple', 'gold', 'sky'][loop.index0 % 8] %}
+    <div class="facility-card">
+      <div class="facility-icon tone-{{ tone }}">{{ icon(f.icon, 26) }}</div>
+      <h3>{{ f.name }}</h3>
+      <p>{{ f.description }}</p>
+      <span class="avail-pill avail-{{ f.availability|lower|replace(' ', '-') }}">{{ f.availability }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-tinted">
+  <div class="facility-note">
+    <div class="facility-note-icon tone-green">{{ icon('info', 26) }}</div>
+    <div>
+      <h3>A note on timings</h3>
+      <p>Consultations run {{ hospital.hours }}. Emergency care and the pharmacy are available around the clock —
+        please call ahead on {{ hospital.phone }} so we can be ready for you.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

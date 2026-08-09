@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <form method="get" class="search-bar">
+    {{ icon('search', 16) }}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name or category...">
+    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    {% if q %}<a href="{{ url_for('medicines') }}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('medicine_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Add Medicine</a>
+</div>
+
+{% if medicines %}
+<div class="card">
+  <div class="card-head">
+    <div><h2>Medicine Inventory</h2><p>{{ medicines|length }} item(s)</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Unit</th><th>Price</th><th>Expiry</th><th>Supplier</th><th class="ta-right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for m in medicines %}
+        {% set level = 'out' if m.quantity <= 0 else ('low' if m.quantity < 20 else 'ok') %}
+        {% set level_label = 'Out of Stock' if level == 'out' else ('Low Stock' if level == 'low' else 'In Stock') %}
+        <tr>
+          <td><strong>{{ m.name }}</strong></td>
+          <td><span class="tag">{{ m.category }}</span></td>
+          <td>
+            <span class="stock-num">{{ m.quantity }}</span>
+            <span class="pill pill-{{ {'ok':'green','low':'amber','out':'red'}[level] }}">{{ level_label }}</span>
+          </td>
+          <td>{{ m.unit }}</td>
+          <td><strong>{{ money(m.price) }}</strong></td>
+          <td class="cell-muted">{{ format_date(m.expiry_date) }}</td>
+          <td class="cell-muted">{{ m.supplier or '—' }}</td>
+          <td class="ta-right">
+            <div class="row-actions">
+              <form method="post" action="{{ url_for('medicine_stock', medicine_id=m.medicine_id) }}" class="inline stock-form">
+                <input type="hidden" name="change" value="-1">
+                <button type="submit" class="icon-btn sm" title="Decrease stock">−</button>
+              </form>
+              <form method="post" action="{{ url_for('medicine_stock', medicine_id=m.medicine_id) }}" class="inline stock-form">
+                <input type="hidden" name="change" value="1">
+                <button type="submit" class="icon-btn sm" title="Increase stock">+</button>
+              </form>
+              <a href="{{ url_for('medicine_edit', medicine_id=m.medicine_id) }}" class="icon-btn" title="Edit">{{ icon('edit', 16) }}</a>
+              <form method="post" action="{{ url_for('medicine_delete', medicine_id=m.medicine_id) }}" class="inline" data-confirm="Remove {{ m.name }} from inventory?">
+                <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  {{ empty_state("No medicines found", "Try a different search or add a new medicine.", "medicines") }}
+{% endif %}
+{% endblock %}

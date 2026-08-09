@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-head">
+      <div><h2>Account Settings</h2><p>Manage your profile and password.</p></div>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="full_name">Full Name</label>
+        <div class="input-wrap">{{ icon('user', 18) }}
+          <input type="text" id="full_name" name="full_name" value="{{ user.full_name }}" placeholder="Your full name">
+        </div>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap">{{ icon('shield', 18) }}
+          <input type="text" value="{{ user.username }}" disabled>
+        </div>
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <div class="input-wrap">{{ icon('vets', 18) }}
+          <input type="text" value="{{ user.role }}" disabled>
+        </div>
+      </div>
+      <div class="field field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} Update Name</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="form-card card">
+    <div class="card-head">
+      <div><h2>Change Password</h2><p>Use at least 6 characters.</p></div>
+    </div>
+
+    <form method="post" class="form-grid" novalidate>
+      <div class="field">
+        <label for="current_password">Current Password</label>
+        <div class="input-wrap">{{ icon('shield', 18) }}
+          <input type="password" id="current_password" name="current_password" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="field">
+        <label for="new_password">New Password</label>
+        <div class="input-wrap">{{ icon('shield', 18) }}
+          <input type="password" id="new_password" name="new_password" autocomplete="new-password">
+        </div>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm New Password</label>
+        <div class="input-wrap">{{ icon('shield', 18) }}
+          <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
+        </div>
+      </div>
+      <div class="form-actions field-full">
+        <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} Change Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

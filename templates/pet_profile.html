@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_pill, pet_avatar, empty_state %}
+
+{% block content %}
+<div class="profile-grid">
+  {# ============ PET CARD ============ #}
+  <section class="card pet-profile-card">
+    <div class="card-head">
+      <div><h2>Pet Profile</h2><p>ID {{ '%03d'|format(pet.pet_id) }}</p></div>
+      <a href="{{ url_for('pet_edit', pet_id=pet.pet_id) }}" class="btn btn-sm btn-outline">{{ icon('edit', 15) }} Edit</a>
+    </div>
+
+    <div class="pet-hero">
+      {{ pet_avatar(pet.species, 96) }}
+      <h3>{{ pet.name }}</h3>
+      <p>{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</p>
+      <span class="vacc-pill {{ 'due' if pet.vaccination_status == 'Due' else '' }}">{{ pet.vaccination_status }}</span>
+    </div>
+
+    <div class="info-list">
+      <div class="info-row">{{ icon('baby', 17) }}<span>Date of Birth</span><strong>{{ format_date(pet.date_of_birth) }}</strong></div>
+      <div class="info-row">{{ icon('clock', 17) }}<span>Age</span><strong>{{ pet_age(pet.date_of_birth) }}</strong></div>
+      <div class="info-row">{{ icon('weight', 17) }}<span>Weight</span><strong>{{ '%.2f'|format(pet.weight) if pet.weight else '—' }} kg</strong></div>
+      <div class="info-row">{{ icon('droplet', 17) }}<span>Color</span><strong>{{ pet.color or '—' }}</strong></div>
+      <div class="info-row">{{ icon('user', 17) }}<span>Gender</span><strong>{{ 'Female' if pet.gender == 'F' else 'Male' }}</strong></div>
+    </div>
+  </section>
+
+  {# ============ OWNER + QR ============ #}
+  <section class="card">
+    <div class="card-head"><div><h2>Owner</h2><p>Who brings this pet in</p></div></div>
+    <a href="{{ url_for('owner_profile', owner_id=pet.owner_id) }}" class="owner-mini">
+      <span class="mini-avatar tone-blue">{{ pet.owner_name[:1] }}</span>
+      <div><strong>{{ pet.owner_name }}</strong><small>{{ pet.owner_phone or '' }}</small></div>
+      {{ icon('chevron', 16) }}
+    </a>
+    <div class="info-list">
+      <div class="info-row">{{ icon('mail', 17) }}<span>Email</span><strong>{{ pet.owner_email or '—' }}</strong></div>
+      <div class="info-row">{{ icon('pin', 17) }}<span>Address</span><strong>{{ pet.owner_address or '—' }}</strong></div>
+    </div>
+
+    <div class="qr-box">
+      <img src="{{ url_for('pet_qrcode', pet_id=pet.pet_id) }}" alt="QR code for {{ pet.name }}" class="qr-img">
+      <div>
+        <strong>{{ icon('qr', 16) }} Pet QR Code</strong>
+        <p>Scan to open {{ pet.name }}'s safe profile page.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+{# ============ MEDICAL HISTORY ============ #}
+<section class="card">
+  <div class="card-head">
+    <div><h2>Medical History</h2><p>{{ records|length }} record(s)</p></div>
+    <a href="{{ url_for('medical_record_new') }}" class="btn btn-sm btn-primary">{{ icon('plus', 15) }} Add Record</a>
+  </div>
+  {% if records %}
+  <div class="timeline">
+    {% for r in records %}
+    <div class="timeline-item">
+      <div class="timeline-date">
+        <strong>{{ format_date(r.visit_date) }}</strong>
+        <small>{{ r.vet_name }}</small>
+      </div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <div class="timeline-tags">
+          <span class="tag">Diagnosis: {{ r.diagnosis }}</span>
+          {% if r.treatment %}<span class="tag tag-green">Rx: {{ r.treatment }}</span>{% endif %}
+        </div>
+        <p class="timeline-sub"><strong>Symptoms:</strong> {{ r.symptoms }}</p>
+        {% if r.notes %}<p class="timeline-sub muted">{{ r.notes }}</p>{% endif %}
+        <div class="timeline-meta">
+          {% if r.weight %}<span>{{ icon('weight', 12) }} {{ '%.2f'|format(r.weight) }} kg</span>{% endif %}
+          {% if r.temperature %}<span>{{ icon('activity', 12) }} {{ '%.1f'|format(r.temperature) }} °C</span>{% endif %}
+          {% if r.follow_up_date %}<span>{{ icon('calendar', 12) }} Follow-up {{ format_date(r.follow_up_date) }}</span>{% endif %}
+          <form method="post" action="{{ url_for('medical_record_delete', record_id=r.record_id) }}" class="inline" data-confirm="Delete this medical record?">
+            <button type="submit" class="icon-btn danger sm" title="Delete">{{ icon('trash', 14) }}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    {{ empty_state("No medical history yet", "Add the first medical record for " ~ pet.name ~ ".", "medical") }}
+  {% endif %}
+</section>
+
+<div class="two-col">
+  {# ============ APPOINTMENTS ============ #}
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Appointments</h2><p>{{ appointments|length }} booking(s)</p></div>
+      <a href="{{ url_for('appointment_new') }}" class="btn btn-sm btn-outline">{{ icon('plus', 14) }} Book</a>
+    </div>
+    {% if appointments %}
+    <div class="mini-list">
+      {% for a in appointments %}
+      <div class="mini-row">
+        <div class="mini-main">
+          <strong>{{ format_date(a.appointment_date) }} · {{ a.appointment_time }}</strong>
+          <small>{{ a.vet_name }}{% if a.reason %} — {{ a.reason }}{% endif %}</small>
+        </div>
+        {{ status_pill(a.status) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state("No appointments", "Book a visit for " ~ pet.name ~ ".", "appointments") }}
+    {% endif %}
+  </section>
+
+  {# ============ TREATMENTS ============ #}
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Treatments</h2><p>{{ treatments|length }} treatment(s)</p></div>
+      <a href="{{ url_for('treatment_new') }}" class="btn btn-sm btn-outline">{{ icon('plus', 14) }} Add</a>
+    </div>
+    {% if treatments %}
+    <div class="mini-list">
+      {% for t in treatments %}
+      <div class="mini-row">
+        <div class="mini-main">
+          <strong>{{ t.description }}</strong>
+          <small>{{ format_date(t.treatment_date) }} · {{ t.vet_name }}{% if t.diagnosis %} — {{ t.diagnosis }}{% endif %}</small>
+        </div>
+        <span class="money-chip">{{ money(t.cost) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state("No treatments yet", "Record a treatment for " ~ pet.name ~ ".", "treatments") }}
+    {% endif %}
+  </section>
+</div>
+
+{# ============ BILLS ============ #}
+<section class="card">
+  <div class="card-head">
+    <div><h2>Bills</h2><p>{{ bills|length }} invoice(s)</p></div>
+    <a href="{{ url_for('bill_new') }}" class="btn btn-sm btn-primary">{{ icon('plus', 15) }} Generate Bill</a>
+  </div>
+  {% if bills %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Bill</th><th>Date</th><th>Total</th><th>Status</th><th class="ta-right">Action</th></tr></thead>
+      <tbody>
+        {% for b in bills %}
+        <tr>
+          <td><strong>#{{ '%04d'|format(b.bill_id) }}</strong></td>
+          <td>{{ format_date(b.bill_date) }}</td>
+          <td><strong>{{ money(b.total) }}</strong></td>
+          <td>{{ status_pill(b.payment_status) }}</td>
+          <td class="ta-right"><a href="{{ url_for('bill_invoice', bill_id=b.bill_id) }}" class="btn btn-xs btn-outline">{{ icon('print', 13) }} Invoice</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state("No bills yet", "Generate the first bill for " ~ pet.name ~ ".", "billing") }}
+  {% endif %}
+</section>
+{% endblock %}

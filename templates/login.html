@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Login · Paws & Claws</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo-mark.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+{% from "_macros.html" import icon %}
+
+<div class="login-wrap">
+  <div class="login-art">
+    <div class="login-art-inner">
+      <span class="art-paw paw-1"></span>
+      <span class="art-paw paw-2"></span>
+      <span class="art-paw paw-3"></span>
+      <div class="login-quote">
+        <span class="section-eyebrow">{{ hospital.name }}</span>
+        <h2>Welcome back to the front desk.</h2>
+        <p>Sign in to manage pets, appointments, medicines and billing. Every detail you record here helps us
+          give someone's pet better care.</p>
+      </div>
+      <img src="{{ url_for('static', filename='images/dog.svg') }}" alt="" class="art-dog">
+      <img src="{{ url_for('static', filename='images/cat.svg') }}" alt="" class="art-cat">
+    </div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-card">
+      <a href="{{ url_for('home') }}" class="login-back">{{ icon('back', 16) }} Back to website</a>
+
+      <div class="login-brand">
+        <img src="{{ url_for('static', filename='images/logo-mark.svg') }}" alt="{{ hospital.name }}">
+        <h1>{{ hospital.name }}</h1>
+        <p>Veterinary Hospital · Staff Login</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="login-flash">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">
+                {{ icon('alert' if category == 'error' else 'check') }}
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" autocomplete="off" id="loginForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            {{ icon('user', 18) }}
+            <input type="text" id="username" name="username" placeholder="Your staff username" required autofocus>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            {{ icon('shield', 18) }}
+            <input type="password" id="password" name="password" placeholder="Your password" required>
+            <button type="button" class="toggle-pass" id="togglePass" aria-label="Show password">
+              <span class="icon-eye">{{ icon('eye', 18) }}</span>
+              <span class="icon-eye-off">{{ icon('eye-off', 18) }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-row">
+          <label class="check">
+            <input type="checkbox" name="remember" value="yes">
+            <span>Keep me signed in on this computer</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+          {{ icon('shield', 17) }} Sign in
+        </button>
+      </form>
+
+      <p class="login-foot">This area is for {{ hospital.name }} staff only.</p>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

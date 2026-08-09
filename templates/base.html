@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }} · Paws & Claws</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo-mark.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app-body">
+{% from "_macros.html" import icon %}
+
+{# ============ SIDEBAR ============ #}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <img src="{{ url_for('static', filename='images/logo-mark.svg') }}" alt="Paws & Claws" class="sidebar-logo">
+    <div>
+      <div class="sidebar-title">Paws &amp; Claws</div>
+      <div class="sidebar-sub">Veterinary Hospital</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-group">Main</span>
+    <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if active == 'dashboard' }}">
+      {{ icon('dashboard') }}<span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('pets') }}" class="nav-link {{ 'active' if active == 'pets' }}">
+      {{ icon('paw') }}<span>Pets</span>
+    </a>
+    <a href="{{ url_for('owners') }}" class="nav-link {{ 'active' if active == 'owners' }}">
+      {{ icon('owners') }}<span>Owners</span>
+    </a>
+    <a href="{{ url_for('veterinarians') }}" class="nav-link {{ 'active' if active == 'veterinarians' }}">
+      {{ icon('vets') }}<span>Veterinarians</span>
+    </a>
+    <a href="{{ url_for('appointments') }}" class="nav-link {{ 'active' if active == 'appointments' }}">
+      {{ icon('appointments') }}<span>Appointments</span>
+    </a>
+
+    <span class="nav-group">Care</span>
+    <a href="{{ url_for('medical_records') }}" class="nav-link {{ 'active' if active == 'medical_records' }}">
+      {{ icon('medical') }}<span>Medical Records</span>
+    </a>
+    <a href="{{ url_for('treatments') }}" class="nav-link {{ 'active' if active == 'treatments' }}">
+      {{ icon('treatments') }}<span>Treatments</span>
+    </a>
+    <a href="{{ url_for('medicines') }}" class="nav-link {{ 'active' if active == 'medicines' }}">
+      {{ icon('medicines') }}<span>Medicines</span>
+    </a>
+
+    <span class="nav-group">Hospital</span>
+    <a href="{{ url_for('billing') }}" class="nav-link {{ 'active' if active == 'billing' }}">
+      {{ icon('billing') }}<span>Billing</span>
+    </a>
+    <a href="{{ url_for('facilities') }}" class="nav-link {{ 'active' if active == 'facilities' }}">
+      {{ icon('facilities') }}<span>Facilities</span>
+    </a>
+    <a href="{{ url_for('reports') }}" class="nav-link {{ 'active' if active == 'reports' }}">
+      {{ icon('reports') }}<span>Reports</span>
+    </a>
+    <a href="{{ url_for('settings') }}" class="nav-link {{ 'active' if active == 'settings' }}">
+      {{ icon('settings') }}<span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="sidebar-user">
+      <div class="avatar">{{ current_user.full_name[:1] }}</div>
+      <div class="sidebar-user-meta">
+        <div class="sidebar-user-name">{{ current_user.full_name }}</div>
+        <div class="sidebar-user-role">{{ current_user.role }}</div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">{{ icon('logout', 18) }}</a>
+    </div>
+  </div>
+</aside>
+
+{# ============ MAIN AREA ============ #}
+<div class="main-area">
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu">{{ icon('menu', 22) }}</button>
+    <div class="topbar-title">
+      <h1>{{ title }}</h1>
+      <p>{{ now.strftime('%A, %d %B %Y') }}</p>
+    </div>
+    <div class="topbar-actions">
+      <a href="{{ url_for('pet_new') }}" class="btn btn-sm btn-primary">{{ icon('plus', 16) }} Register Pet</a>
+      <a href="{{ url_for('appointment_new') }}" class="btn btn-sm btn-outline">{{ icon('appointments', 16) }} Book Visit</a>
+    </div>
+  </header>
+
+  {# flash messages #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-area">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            {{ icon('check' if category == 'success' else ('alert' if category == 'error' else 'info')) }}
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">{{ icon('x', 14) }}</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<button class="sidebar-overlay" id="sidebarOverlay"></button>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

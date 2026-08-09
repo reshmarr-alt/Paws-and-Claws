@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty_state %}
+
+{% block content %}
+<div class="page-toolbar">
+  <form method="get" class="search-bar">
+    {{ icon('search', 16) }}
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name or specialization...">
+    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    {% if q %}<a href="{{ url_for('veterinarians') }}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('vet_new') }}" class="btn btn-primary">{{ icon('plus', 16) }} Add Veterinarian</a>
+</div>
+
+{% if vets %}
+<div class="vet-grid">
+  {% for v in vets %}
+  <div class="vet-card">
+    <div class="vet-top">
+      <span class="big-avatar tone-amber">{{ v.name|replace('Dr. ', '')|first }}</span>
+      <div>
+        <h3>{{ v.name }}</h3>
+        <p>{{ v.role or v.specialization }}</p>
+      </div>
+      <span class="avail-dot {{ v.availability|lower|replace(' ', '-') }}"></span>
+    </div>
+    {% if v.bio %}<p class="vet-bio">{{ v.bio }}</p>{% endif %}
+    <div class="vet-meta">
+      <span>{{ icon('medicines', 14) }} {{ v.specialization }}</span>
+      <span>{{ icon('phone', 14) }} {{ v.phone }}</span>
+      <span>{{ icon('mail', 14) }} {{ v.email or '—' }}</span>
+      <span>{{ icon('clock', 14) }} {{ v.experience }} years experience</span>
+    </div>
+    <div class="vet-foot">
+      <span class="avail-pill avail-{{ v.availability|lower|replace(' ', '-') }}">{{ v.availability }}</span>
+      <div class="row-actions">
+        <a href="{{ url_for('vet_edit', vet_id=v.vet_id) }}" class="icon-btn" title="Edit">{{ icon('edit', 16) }}</a>
+        <form method="post" action="{{ url_for('vet_delete', vet_id=v.vet_id) }}" class="inline" data-confirm="Remove {{ v.name }} from the team?">
+          <button type="submit" class="icon-btn danger" title="Delete">{{ icon('trash', 16) }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  {{ empty_state("No veterinarians found", "Try a different search or add a new vet.", "vets") }}
+{% endif %}
+{% endblock %}
